@@ -1,0 +1,155 @@
+digraph ChenER {
+    // Diagrama Entidad-Relacion en notacion de Chen
+    rankdir=LR;
+    splines=true;
+    overlap=false;
+    nodesep=0.4;
+    ranksep=0.6;
+    bgcolor="white";
+    fontname="Helvetica";
+    node [fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=10];
+
+    // ============================ ENTIDADES (rectangulos) ============================
+    node [shape=box, style="filled,rounded", fillcolor="#dbe9ff", color="#1a4ea3", penwidth=2];
+    Paciente; Medico; Consulta; Receta;
+
+    // Entidades de referencia (rectangulo con borde mas suave)
+    node [fillcolor="#eaf3ff"];
+    SexoBiologico [label="SexoBiologico"];
+    Especialidad;
+    Medicamento;
+    Enfermedad;
+
+    // ============================ RELACIONES (rombos) ============================
+    node [shape=diamond, style="filled", fillcolor="#fff4cc", color="#a67c00", penwidth=2];
+    R_tiene_sexo  [label="tiene\nsexo"];
+    R_tiene_esp   [label="tiene\nespecialidad"];
+    R_atendido_p  [label="atiende"];
+    R_realizada_m [label="realiza"];
+    R_diagnostica [label="diagnostica"];
+    R_emite       [label="emite"];
+    R_recibe      [label="recibe"];
+    R_prescribe   [label="prescribe"];
+
+    // ============================ ATRIBUTOS (elipses) ============================
+    node [shape=ellipse, style="filled", fillcolor="#eafbe7", color="#2d8a3e", penwidth=1];
+
+    // Atributos de Paciente
+    P_id      [label=<<U>id_paciente</U>>];
+    P_nombre  [label="nombre"];
+    P_fnac    [label="fecha_nacimiento"];
+    P_dir     [label="direccion"];          // atributo compuesto
+    P_calle   [label="calle"];
+    P_numero  [label="numero"];
+    P_ciudad  [label="ciudad"];
+
+    // Atributos de Medico
+    M_id      [label=<<U>id_medico</U>>];
+    M_nombre  [label="nombre"];
+    M_tel     [label="telefono"];
+    M_email   [label="email"];
+    M_mat     [label="matricula"];
+
+    // Atributos de SexoBiologico
+    S_id      [label=<<U>id_sexo</U>>];
+    S_desc    [label="descripcion"];
+
+    // Atributos de Especialidad
+    E_id      [label=<<U>id_especialidad</U>>];
+    E_nom     [label="nombre"];
+
+    // Atributos de Medicamento
+    MED_id    [label=<<U>id_medicamento</U>>];
+    MED_nom   [label="nombre"];
+
+    // Atributos de Enfermedad
+    ENF_cod   [label=<<U>codigo_snomed</U>>];
+    ENF_desc  [label="descripcion"];
+
+    // Atributos de Consulta
+    C_id      [label=<<U>id_consulta</U>>];
+    C_fecha   [label="fecha"];
+    C_trat    [label="tratamiento"];
+
+    // Atributos de Receta
+    R_id      [label=<<U>id_receta</U>>];
+    R_fecha   [label="fecha"];
+    R_desc    [label="descripcion"];
+
+    // ============================ CONEXIONES ATRIBUTO -> ENTIDAD ============================
+    edge [arrowhead=none, color="#444"];
+
+    // Paciente
+    Paciente -> {P_id P_nombre P_fnac P_dir};
+    P_dir    -> {P_calle P_numero P_ciudad};
+
+    // Medico
+    Medico -> {M_id M_nombre M_tel M_email M_mat};
+
+    // SexoBiologico
+    SexoBiologico -> {S_id S_desc};
+
+    // Especialidad
+    Especialidad -> {E_id E_nom};
+
+    // Medicamento
+    Medicamento -> {MED_id MED_nom};
+
+    // Enfermedad
+    Enfermedad -> {ENF_cod ENF_desc};
+
+    // Consulta
+    Consulta -> {C_id C_fecha C_trat};
+
+    // Receta
+    Receta -> {R_id R_fecha R_desc};
+
+    // ============================ RELACIONES (con cardinalidad y participacion) ============================
+    edge [arrowhead=none, fontsize=10, fontname="Helvetica", color="#222"];
+
+    // Paciente -- tiene_sexo -- SexoBiologico       (N:1, total - parcial)
+    Paciente      -> R_tiene_sexo [label="N", penwidth=2.5];   // doble linea = total
+    R_tiene_sexo  -> SexoBiologico [label="1"];
+
+    // Medico -- tiene_especialidad -- Especialidad  (N:1, parcial - parcial)
+    Medico        -> R_tiene_esp [label="N"];
+    R_tiene_esp   -> Especialidad [label="1"];
+
+    // Paciente -- atendido -- Consulta              (1:N, parcial - total)
+    Paciente      -> R_atendido_p [label="1"];
+    R_atendido_p  -> Consulta [label="N", penwidth=2.5];
+
+    // Medico -- realiza -- Consulta                 (1:N, parcial - total)
+    Medico        -> R_realizada_m [label="1"];
+    R_realizada_m -> Consulta [label="N", penwidth=2.5];
+
+    // Consulta -- diagnostica -- Enfermedad         (N:1, parcial - parcial)
+    Consulta      -> R_diagnostica [label="N"];
+    R_diagnostica -> Enfermedad [label="1"];
+
+    // Medico -- emite -- Receta                     (1:N, parcial - total)
+    Medico        -> R_emite [label="1"];
+    R_emite       -> Receta [label="N", penwidth=2.5];
+
+    // Paciente -- recibe -- Receta                  (1:N, parcial - total)
+    Paciente      -> R_recibe [label="1"];
+    R_recibe      -> Receta [label="N", penwidth=2.5];
+
+    // Medicamento -- prescribe -- Receta            (1:N, parcial - total)
+    Medicamento   -> R_prescribe [label="1"];
+    R_prescribe   -> Receta [label="N", penwidth=2.5];
+
+    // Leyenda
+    subgraph cluster_legend {
+        label="Notacion de Chen";
+        fontsize=12;
+        style=dashed;
+        color="#999";
+        L_ent  [label="Entidad",       shape=box,     style="filled,rounded", fillcolor="#dbe9ff"];
+        L_rel  [label="Relacion",      shape=diamond, style="filled",         fillcolor="#fff4cc"];
+        L_att  [label="Atributo",      shape=ellipse, style="filled",         fillcolor="#eafbe7"];
+        L_pk   [label=<<U>Atributo clave</U>>, shape=ellipse, style="filled", fillcolor="#eafbe7"];
+        L_ent -> L_rel -> L_att -> L_pk [style=invis];
+    }
+}

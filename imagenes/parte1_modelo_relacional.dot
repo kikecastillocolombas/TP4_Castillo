@@ -1,0 +1,124 @@
+digraph CrowsFoot {
+    // Modelo Relacional en notacion Crow's foot (pata de gallo).
+    rankdir=LR;
+    splines=ortho;
+    nodesep=0.6;
+    ranksep=1.0;
+    bgcolor="white";
+    fontname="Helvetica";
+    node [shape=plaintext, fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10, color="#333"];
+
+    // ============================ ENTIDADES (tablas HTML) ============================
+    SexoBiologico [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>SexoBiologico</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B> id_sexo : INT</TD></TR>
+            <TR><TD ALIGN="LEFT">descripcion : VARCHAR  UQ</TD></TR>
+        </TABLE>
+    >];
+
+    Especialidad [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Especialidad</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B> id_especialidad : INT</TD></TR>
+            <TR><TD ALIGN="LEFT">nombre : VARCHAR  UQ</TD></TR>
+        </TABLE>
+    >];
+
+    Medicamento [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Medicamento</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B> id_medicamento : INT</TD></TR>
+            <TR><TD ALIGN="LEFT">nombre : VARCHAR  UQ</TD></TR>
+        </TABLE>
+    >];
+
+    Enfermedad [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Enfermedad</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B> codigo_snomed : BIGINT</TD></TR>
+            <TR><TD ALIGN="LEFT">descripcion : VARCHAR</TD></TR>
+        </TABLE>
+    >];
+
+    Paciente [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD COLSPAN="2" BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Paciente</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B></TD><TD ALIGN="LEFT">id_paciente : INT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">nombre : VARCHAR</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">fecha_nacimiento : DATE</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_sexo"><B>FK</B></TD><TD ALIGN="LEFT">id_sexo : INT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">calle : VARCHAR</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">numero : VARCHAR</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">ciudad : VARCHAR</TD></TR>
+        </TABLE>
+    >];
+
+    Medico [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD COLSPAN="2" BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Medico</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B></TD><TD ALIGN="LEFT">id_medico : INT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">nombre : VARCHAR</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_esp"><B>FK</B></TD><TD ALIGN="LEFT">id_especialidad : INT  NULL</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">telefono : VARCHAR</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">email : VARCHAR</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">matricula : INT</TD></TR>
+        </TABLE>
+    >];
+
+    Consulta [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD COLSPAN="2" BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Consulta</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B></TD><TD ALIGN="LEFT">id_consulta : INT</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_pac"><B>FK</B></TD><TD ALIGN="LEFT">id_paciente : INT</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_med"><B>FK</B></TD><TD ALIGN="LEFT">id_medico : INT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">fecha : DATE</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_enf"><B>FK</B></TD><TD ALIGN="LEFT">codigo_snomed : BIGINT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">tratamiento : TEXT</TD></TR>
+        </TABLE>
+    >];
+
+    Receta [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+            <TR><TD COLSPAN="2" BGCOLOR="#1a4ea3"><FONT COLOR="white"><B>Receta</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="pk"><B>PK</B></TD><TD ALIGN="LEFT">id_receta : INT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">fecha : DATE</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_med"><B>FK</B></TD><TD ALIGN="LEFT">id_medico : INT</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_pac"><B>FK</B></TD><TD ALIGN="LEFT">id_paciente : INT</TD></TR>
+            <TR><TD ALIGN="LEFT" PORT="fk_medic"><B>FK</B></TD><TD ALIGN="LEFT">id_medicamento : INT</TD></TR>
+            <TR><TD></TD><TD ALIGN="LEFT">descripcion : TEXT</TD></TR>
+        </TABLE>
+    >];
+
+    // ============================ RELACIONES (Crow's foot) ============================
+    // Notacion:
+    //   teetee   = exactamente uno  (1,1)
+    //   teeodot  = cero o uno       (0,1)
+    //   crowtee  = uno o muchos     (1,N)
+    //   crowodot = cero o muchos    (0,N)
+
+    // SexoBiologico (1,1) ---- (0,N) Paciente
+    SexoBiologico:pk -> Paciente:fk_sexo [arrowhead=crowodot, arrowtail=teetee, dir=both, label="clasifica"];
+
+    // Especialidad (0,1) ---- (0,N) Medico
+    Especialidad:pk -> Medico:fk_esp [arrowhead=crowodot, arrowtail=teeodot, dir=both, label="pertenece a"];
+
+    // Paciente (1,1) ---- (0,N) Consulta
+    Paciente:pk -> Consulta:fk_pac [arrowhead=crowodot, arrowtail=teetee, dir=both, label="tiene"];
+
+    // Medico (1,1) ---- (0,N) Consulta
+    Medico:pk -> Consulta:fk_med [arrowhead=crowodot, arrowtail=teetee, dir=both, label="realiza"];
+
+    // Enfermedad (0,1) ---- (0,N) Consulta
+    Enfermedad:pk -> Consulta:fk_enf [arrowhead=crowodot, arrowtail=teeodot, dir=both, label="diagnostica"];
+
+    // Medico (1,1) ---- (0,N) Receta
+    Medico:pk -> Receta:fk_med [arrowhead=crowodot, arrowtail=teetee, dir=both, label="emite"];
+
+    // Paciente (1,1) ---- (0,N) Receta
+    Paciente:pk -> Receta:fk_pac [arrowhead=crowodot, arrowtail=teetee, dir=both, label="recibe"];
+
+    // Medicamento (1,1) ---- (0,N) Receta
+    Medicamento:pk -> Receta:fk_medic [arrowhead=crowodot, arrowtail=teetee, dir=both, label="prescribe"];
+}
